@@ -151,7 +151,7 @@ body{background:radial-gradient(ellipse at 50% 44%,#08233a 0%,#04111f 35%,#02071
 <div class="rl rl1"></div><div class="rl rl2"></div>
 <div class="cn c1"></div><div class="cn c2"></div><div class="cn c3"></div><div class="cn c4"></div>
 
-<div class="top"><div class="ttl">J.A.R.V.I.S <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
+<div class="top"><div class="ttl">J.A.R.V.I.S <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
 
 <div class="col cl">
   <div class="panel">
@@ -797,6 +797,62 @@ loadWeather(); loadFinance(); loadNews();
 setInterval(loadWeather, 15 * 60 * 1000);
 setInterval(loadFinance, 60 * 1000);
 setInterval(loadNews, 10 * 60 * 1000);
+</script>
+<script>
+/* ===== ALFRED: voz, microfone e novas funções ===== */
+var W='https://jarvis.sagaz999-com-br.workers.dev', convo=[], cont=false, ouv=false, fila=0, vez=0;
+function ler(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function gravar(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function speak(t,done){
+  var v=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang)});
+  var voz=v.filter(function(x){return /daniel|antonio|male|masc/i.test(x.name)&&!/female/i.test(x.name)})[0]||v[0];
+  var partes=chunkText(t), minha=++vez;
+  speechSynthesis.cancel(); speaking=true; duck(); setVoice('FALANDO'); fila=partes.length;
+  if(ouv) rec.abort();
+  function fim(){ if(minha!==vez||--fila>0) return; speaking=false; unduck(); setVoice('OK'); if(done) done(); if(cont) setTimeout(ouvir,400); }
+  partes.forEach(function(s){
+    var u=new SpeechSynthesisUtterance(s); u.lang='pt-BR'; if(voz) u.voice=voz;
+    u.pitch=0.65; u.rate=0.92; u.onend=u.onerror=fim; speechSynthesis.speak(u);
+  });
+}
+function diz(q,a){ $('cq').textContent='VOCÊ > '+q.substring(0,120); typeAnswer(a); speak(a); }
+function cmd(q,c,a,app){ handleRelay(JSON.stringify({t:'cmd',cmd:c,q:q,a:a,app:app})); }
+function alfred(q){
+  var t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(alfred|jarvis)[, ]*/,''), m;
+  var notas=ler('notas');
+  if(m=t.match(/(?:timer|alarme).*?(\d+)\s*(seg|min|hora)/)){ setTimeout(function(){diz('timer','Senhor, o tempo acabou.')},m[1]*{seg:1,min:60,hora:3600}[m[2]]*1000); return diz(q,'Cronômetro iniciado, senhor.'); }
+  if(/^anot[ae]r? /.test(t)){ gravar('notas',notas+q.replace(/^.*?anot\S+ /i,'')+'. '); return diz(q,'Anotado, senhor.'); }
+  if(/(ler|minhas) (as )?notas/.test(t)) return diz(q,notas||'Não há notas, senhor.');
+  if(/apag\w+ (as )?notas/.test(t)){ gravar('notas',''); return diz(q,'Notas apagadas, senhor.'); }
+  if(/resumo do dia|relatorio/.test(t)) return diz(q,weatherSpeech()+' '+financeSpeech()+' '+newsSpeech());
+  if(m=t.match(/^abr\w+.*(youtube|spotify|netflix|globoplay|google|g1)/)) return cmd(q,'open','',m[1]);
+  if(t.split(' ').length<=8){
+    if(/clima|vai chover|temperatura/.test(t)) return cmd(q,'weather');
+    if(/noticia|manchete/.test(t)) return cmd(q,'news');
+    if(/dolar|euro|bitcoin|cotacao/.test(t)) return cmd(q,'finance');
+    if(/paus\w+|parar? a musica/.test(t)) return cmd(q,'pause','Música pausada, senhor.');
+    if(/(toca|tocar|toque) (a )?musica/.test(t)) return cmd(q,'play','Retomando a música, senhor.');
+  }
+  var tok=ler('jarvis_token')||prompt('Senha do Jarvis (a mesma usada no celular):')||'';
+  if(!tok) return diz(q,'Preciso da senha para pensar, senhor.');
+  gravar('jarvis_token',tok); setChatState('thinking');
+  convo.push({role:'user',content:q});
+  fetch(W,{method:'POST',headers:{'content-type':'application/json','x-token':tok},body:JSON.stringify({messages:convo.slice(-11),now:new Date().toLocaleString('pt-BR')})})
+  .then(function(r){ if(r.status===401) gravar('jarvis_token',''); return r.json(); })
+  .then(function(j){ if(!j.reply) throw new Error(j.error||'sem resposta'); convo.push({role:'assistant',content:j.reply}); diz(q,j.reply); })
+  .catch(function(e){ convo.pop(); diz(q,'Lamento, senhor. Falha: '+e.message); });
+}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=SR?new SR():null;
+function ouvir(){ if(rec&&!ouv&&!speaking){ try{rec.start()}catch(e){} } }
+if(rec){
+  rec.lang='pt-BR';
+  rec.onstart=function(){ouv=true;duck();setChatState('listening')};
+  rec.onresult=function(e){var t=e.results[0][0].transcript; if(!cont||/alfred|jarvis/i.test(t)) alfred(t)};
+  rec.onerror=function(e){ if(e.error==='not-allowed'){cont=false;$('micbtn').textContent='FALAR'} };
+  rec.onend=function(){ouv=false; if(!speaking){unduck();setChatState('idle')} if(cont) setTimeout(ouvir,600)};
+}
+$('micbtn').onclick=function(){ cont=false; this.textContent='FALAR'; speechSynthesis.cancel(); speaking=false; ouvir(); };
+$('micbtn').ondblclick=function(){ cont=true; this.textContent='OUVINDO SEMPRE'; ouvir(); };
 </script>
 </body>
 </html>
