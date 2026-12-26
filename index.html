@@ -151,7 +151,7 @@ body{background:radial-gradient(ellipse at 50% 44%,#050506 0%,#020203 35%,#02071
 <div class="rl rl1"></div><div class="rl rl2"></div>
 <div class="cn c1"></div><div class="cn c2"></div><div class="cn c3"></div><div class="cn c4"></div>
 
-<div class="top"><div class="ttl">A.L.F.R.E.D <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="vozbtn" class="abtn">VOZ</span><span id="palmabtn" class="abtn">PALMAS</span><span id="cavebtn" class="abtn">CAVERNA</span><span id="faixabtn" class="abtn">FAIXA</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
+<div class="top"><div class="ttl">A.L.F.R.E.D <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="vozbtn" class="abtn">VOZ</span><span id="palmabtn" class="abtn">PALMAS</span><span id="cavebtn" class="abtn">CAVERNA</span><span id="faixabtn" class="abtn">FAIXA</span><span id="radarbtn" class="abtn">RADAR</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
 
 <div class="col cl">
   <div class="panel">
@@ -990,6 +990,58 @@ function usaFaixa(b){ audio.src=URL.createObjectURL(b); }
 $('faixabtn').onclick=function(){ $('faixa').click(); };
 $('faixa').onchange=function(){ var f=this.files[0]; if(!f) return; usaFaixa(f); banco(function(s){s.put(f,'faixa')}); typeAnswer('FAIXA CARREGADA: '+f.name); };
 setTimeout(function(){ banco(function(s){ var g=s.get('faixa'); g.onsuccess=function(){ if(g.result) usaFaixa(g.result); }; }); },1500);
+</script>
+<div id="radar" style="display:none;position:fixed;inset:8% 8%;z-index:75;border:1px solid #3c82f0;background:#02040a"></div>
+<script>
+/* ===== bom dia, estudo, tradutor, radar e quiz ===== */
+function radar(){
+  var r=$('radar'), abrir=r.style.display==='none';
+  r.style.display=abrir?'block':'none';
+  r.innerHTML=abrir?'<iframe title="Radar de chuva" style="width:100%;height:100%;border:0" src="https://embed.windy.com/embed2.html?lat=-28.24&lon=-48.67&zoom=7&overlay=radar"></iframe>':'';
+}
+$('radarbtn').onclick=radar;
+var estudo=null;
+function estudar(q,min){
+  clearInterval(estudo); var fim=Date.now()+min*60000;
+  estudo=setInterval(function(){
+    var s=Math.max(0,Math.round((fim-Date.now())/1000));
+    $('cq').textContent='ESTUDO > '+Math.floor(s/60)+':'+('0'+s%60).slice(-2);
+    if(!s){ clearInterval(estudo); diz('estudo','Tempo de estudo encerrado, senhor. Descanse cinco minutos.'); }
+  },1000);
+  diz(q,'Cronômetro de '+min+' minutos iniciado. Bons estudos, senhor.');
+}
+var IDIOMAS={ingles:['en','en-US'],espanhol:['es','es-ES'],frances:['fr','fr-FR'],italiano:['it','it-IT'],alemao:['de','de-DE']};
+function traduzir(q,texto,id){
+  rede('https://api.mymemory.translated.net/get?langpair=pt-BR|'+id[0]+'&q='+encodeURIComponent(texto))
+  .then(function(r){return r.json()}).then(function(j){
+    var t=j.responseData.translatedText; typeAnswer(t); speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t); u.lang=id[1]; speechSynthesis.speak(u);
+  }).catch(function(){ diz(q,'O tradutor não respondeu, senhor.'); });
+}
+var PERGUNTAS=[['Qual é o maior planeta do sistema solar?','jupiter'],['Em que cidade fictícia vive o Batman?','gotham'],['Qual é a capital de Santa Catarina?','florianopolis'],['Quanto é sete vezes oito?','56|cinquenta e seis'],['Qual é o maior oceano da Terra?','pacifico'],['Qual gás as plantas absorvem do ar?','carbonico|carbono|co2']];
+var quiz=null, pontos=0, num=0;
+function pergunta(intro){ quiz=PERGUNTAS[num%PERGUNTAS.length]; diz('quiz',intro+quiz[0]); }
+var comandoExtra=alfred;
+alfred=function(q){
+  var t=q.replace(/^(alfred|jarvis)[, ]*/i,'').trim(), s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), m;
+  if(quiz){
+    if(/(parar|sair|encerrar)/.test(s)){ quiz=null; return diz(q,'Jogo encerrado. Pontos: '+pontos); }
+    var ok=new RegExp(quiz[1]).test(s); if(ok) pontos++;
+    var certa=quiz[1].split('|')[0]; num++;
+    return pergunta((ok?'Correto. ':'Errado, era '+certa+'. ')+'Pontos: '+pontos+'. Próxima: ');
+  }
+  if(/(jogo|quiz|perguntas e respostas)/.test(s)){ pontos=0; num=0; return pergunta('Vamos lá, senhor. Aperte falar para responder. '); }
+  if(/^bom dia/.test(s)){
+    var l=JSON.parse(ler('tarefas')||'[]');
+    var resto=' Tarefas: '+(l.length?l.join(', '):'nenhuma pendente')+'.';
+    return rede('https://marine-api.open-meteo.com/v1/marine?latitude=-28.24&longitude=-48.63&current=wave_height').then(function(r){return r.json()}).then(function(j){return ' Ondas de '+String(j.current.wave_height).replace('.',',')+' metro.'}).catch(function(){return ''}).then(function(o){ diz(q,'Bom dia, senhor. '+weatherSpeech()+o+resto); });
+  }
+  if(/(parar|cancelar) (o )?(estudo|cronometro)/.test(s)){ clearInterval(estudo); return diz(q,'Cronômetro cancelado.'); }
+  if((m=s.match(/(?:estudar|estudo|cronometro)\D*(\d+)? ?(?:min)?/))&&/^(iniciar|comecar|modo|vou|cronometro|estudar)/.test(s)) return estudar(q,+m[1]||25);
+  if(m=s.match(/^traduz\w* (?:para|pra|em) (?:o )?(ingles|espanhol|frances|italiano|alemao):? /)) return traduzir(q,t.slice(m[0].length),IDIOMAS[m[1]]);
+  if(/radar|mapa da chuva/.test(s)) return radar();
+  comandoExtra(q);
+};
 </script>
 </body>
 </html>
