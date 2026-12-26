@@ -1127,5 +1127,55 @@ function bip(f){
 }
 document.addEventListener('click',function(e){ if(e.target.closest('.abtn,#caixa button')) bip(660); });
 </script>
+<style>
+html.alerta{filter:hue-rotate(140deg) saturate(1.6)}
+#ondas{position:fixed;left:50%;bottom:3.2rem;transform:translateX(-50%);z-index:65;display:none;gap:4px;align-items:flex-end;height:2.5rem;pointer-events:none}
+#ondas.on{display:flex}#ondas i{width:4px;height:100%;background:#3c82f0;transform-origin:bottom;animation:fala .5s ease-in-out infinite alternate}
+@keyframes fala{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#graf{display:none;position:fixed;inset:20% 12%;z-index:76;background:#02040a;border:1px solid #3c82f0;padding:1rem;color:#d7e8ff;font-family:monospace}
+</style>
+<div id="ondas"></div><div id="graf"></div>
+<script>
+/* ===== alerta, ondas sonoras, tela cheia, contagem, gráfico, placar e modo jogo ===== */
+for(var k=0;k<24;k++){ var bar=document.createElement('i'); bar.style.animationDelay=(k%7)*0.08+'s'; $('ondas').appendChild(bar); }
+setInterval(function(){ $('ondas').classList.toggle('on',speaking); },150);
+function alerta(q){ var on=document.documentElement.classList.toggle('alerta'); bip(on?220:660); diz(q,on?'Modo alerta ativado, senhor.':'Alerta encerrado.'); }
+function telaCheia(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){ typeAnswer('APERTE F11, SENHOR.'); }); }
+function grafico(){
+  var g=$('graf'); if(g.style.display==='block'){ g.style.display='none'; return; }
+  g.style.display='block'; g.textContent='CARREGANDO SENSORES...';
+  rede('https://marine-api.open-meteo.com/v1/marine?latitude=-28.24&longitude=-48.63&hourly=wave_height&forecast_hours=12&timezone=America%2FSao_Paulo').then(function(r){return r.json()}).then(function(j){
+    var v=j.hourly.wave_height, max=Math.max.apply(null,v)||1;
+    g.innerHTML='ONDAS // PRÓXIMAS 12 HORAS (m)<svg viewBox="0 0 600 220" style="width:100%;height:85%">'+v.map(function(h,i){var a=h/max*160;return '<rect x="'+(i*50+10)+'" y="'+(190-a)+'" width="30" height="'+a+'" fill="#3c82f0"/><text x="'+(i*50+25)+'" y="'+(182-a)+'" fill="#d7e8ff" font-size="13" text-anchor="middle">'+h+'</text><text x="'+(i*50+25)+'" y="210" fill="#8fbcff" font-size="13" text-anchor="middle">'+j.hourly.time[i].slice(11,13)+'h</text>';}).join('')+'</svg>';
+  }).catch(function(){ g.textContent='SEM DADOS DO MAR.'; });
+}
+$('graf').onclick=grafico;
+function diasAte(d,m){ var h=new Date(); h.setHours(0,0,0,0); var a=new Date(h.getFullYear(),m-1,d); if(a<h) a.setFullYear(a.getFullYear()+1); return Math.round((a-h)/864e5); }
+function placar(){ var lim=Date.now()-6048e5; return JSON.parse(ler('estudos')||'[]').filter(function(x){return x.d>lim}).reduce(function(s,x){return s+x.m},0); }
+var minutosAtuais=0, estudarBase=estudar;
+estudar=function(q,min){ minutosAtuais=min; estudarBase(q,min); };
+var dizBase=diz;
+diz=function(q,a){
+  if(q==='estudo'){ var l=JSON.parse(ler('estudos')||'[]'); l.push({d:Date.now(),m:minutosAtuais}); gravar('estudos',JSON.stringify(l.slice(-200))); }
+  if(pontos>(+ler('recorde')||0)){ gravar('recorde',String(pontos)); a='Novo recorde! '+a; }
+  dizBase(q,a);
+};
+[['Qual planeta é conhecido como planeta vermelho?','marte'],['Quem é o mordomo do Batman?','alfred'],['Quantos lados tem um hexágono?','seis|6'],['Qual é o símbolo químico da água?','h2o|h 2 o|agagadoisso'],['Em que continente fica o Egito?','africa'],['Qual é o maior animal do planeta?','baleia']].forEach(function(x){ PERGUNTAS.push(x); });
+function modoJogo(q){ audio.play().catch(function(){}); diz(q,'Modo jogo ativado. Bom divertimento, senhor.'); setTimeout(function(){ location.href='steam://open/main'; },1500); }
+[['ALERTA',function(){alerta('modo alerta')}],['TELA CHEIA',telaCheia],['GRÁFICO',grafico],['MODO JOGO',function(){modoJogo('modo jogo')}]].forEach(function(x){ var s=document.createElement('span'); s.className='abtn'; s.textContent=x[0]; s.onclick=x[1]; $('menu').appendChild(s); });
+setInterval(function(){ $('tele').textContent+='\nANO NOVO  '+diasAte(1,1)+' dias\nESTUDO 7D '+placar()+' min\nRECORDE   '+(+ler('recorde')||0); },1000);
+var comandoFinal=alfred;
+alfred=function(q){
+  var s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(alfred|jarvis)[, ]*/,''), m;
+  if(/(modo )?alerta/.test(s)) return alerta(q);
+  if(/modo jogo/.test(s)) return modoJogo(q);
+  if(/grafico/.test(s)) return grafico();
+  if(/ano novo/.test(s)) return diz(q,'Faltam '+diasAte(1,1)+' dias para o Ano Novo, senhor.');
+  if(m=s.match(/(?:faltam?|contagem).*?(\d{1,2})\/(\d{1,2})/)) return diz(q,'Faltam '+diasAte(+m[1],+m[2])+' dias, senhor.');
+  if(/placar|horas estudadas|quanto (eu )?estudei/.test(s)){ var min=placar(); return diz(q,'Nos últimos 7 dias: '+Math.floor(min/60)+' horas e '+(min%60)+' minutos de estudo.'); }
+  if(/recorde/.test(s)) return diz(q,'Seu recorde no jogo é '+(+ler('recorde')||0)+' pontos.');
+  comandoFinal(q);
+};
+</script>
 </body>
 </html>
