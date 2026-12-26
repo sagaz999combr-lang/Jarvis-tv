@@ -798,6 +798,40 @@ setInterval(loadWeather, 15 * 60 * 1000);
 setInterval(loadFinance, 60 * 1000);
 setInterval(loadNews, 10 * 60 * 1000);
 </script>
+<style>
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(60,130,240,.05) 3px 4px)}
+body::before{content:"";position:fixed;left:0;right:0;top:-20vh;height:20vh;pointer-events:none;z-index:81;background:linear-gradient(transparent,rgba(60,130,240,.09),transparent);animation:varre 7s linear infinite}
+@keyframes varre{to{transform:translateY(140vh)}}
+body.caverna>*:not(script):not(style){filter:brightness(.55) saturate(1.3)}
+body{background-image:linear-gradient(rgba(60,130,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,240,.07) 1px,transparent 1px),radial-gradient(circle at 50% 45%,#0a1c42,#02040a 70%);background-size:44px 44px,44px 44px,100% 100%}
+.abtn{box-shadow:0 0 10px rgba(60,130,240,.45) inset;margin-left:.3rem}
+
+#caixa{position:fixed;right:1rem;bottom:3.2rem;z-index:70;display:flex;gap:.4rem}
+#txt{width:18rem;background:#02040a;color:#d7e8ff;border:1px solid #3c82f0;padding:.5rem}
+#caixa button{background:#0a1c42;color:#d7e8ff;border:1px solid #3c82f0;cursor:pointer}
+body>div:not(#radar):not(#apps) *{text-shadow:0 0 6px rgba(60,130,240,.5)}
+#menu{display:none;position:fixed;top:4rem;right:1rem;z-index:85;flex-direction:column;gap:.4rem;padding:.8rem;background:#02040a;border:1px solid #3c82f0}#menu.aberto{display:flex}#menu .abtn{margin:0;text-align:center}
+#boot2{position:fixed;inset:0;z-index:99;background:#010308;color:#8fbcff;font:1rem/1.9 monospace;padding:10vh 8vw;white-space:pre-wrap;cursor:pointer}
+#tele{position:fixed;left:1rem;bottom:3.2rem;z-index:60;color:#5f93e8;font:.75rem/1.5 monospace;white-space:pre;pointer-events:none;border-left:2px solid #3c82f0;padding-left:.6rem}
+.abtn{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.2s}
+.abtn:hover{background:#3c82f0;color:#010308}
+
+html.alerta{filter:hue-rotate(140deg) saturate(1.6)}
+#ondas{position:fixed;left:50%;bottom:3.2rem;transform:translateX(-50%);z-index:65;display:none;gap:4px;align-items:flex-end;height:2.5rem;pointer-events:none}
+#ondas.on{display:flex}#ondas i{width:4px;height:100%;background:#3c82f0;transform-origin:bottom;animation:fala .5s ease-in-out infinite alternate}
+@keyframes fala{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#graf{display:none;position:fixed;inset:20% 12%;z-index:76;background:#02040a;border:1px solid #3c82f0;padding:1rem;color:#d7e8ff;font-family:monospace}
+
+#fx{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.6}
+#hist{display:none;position:fixed;inset:10% 15%;z-index:77;overflow:auto;background:rgba(2,4,10,.97);border:1px solid #3c82f0;padding:1rem;color:#d7e8ff;font:.95rem/1.6 monospace;white-space:pre-wrap;box-shadow:0 0 40px rgba(60,130,240,.35)}
+</style>
+<input type="file" id="faixa" accept="audio/*" hidden>
+<div id="radar" style="display:none;position:fixed;inset:8% 8%;z-index:75;border:1px solid #3c82f0;background:#02040a"></div>
+<form id="caixa"><input id="txt" placeholder="Digite um comando, senhor" autocomplete="off"><button>ENVIAR</button></form>
+<div id="menu"></div>
+<div id="boot2"></div><div id="tele"></div>
+<div id="ondas"></div><div id="graf"></div>
+<canvas id="fx"></canvas><div id="hist"></div>
 <script>
 /* ===== ALFRED: voz, microfone e novas funções ===== */
 var W='https://jarvis.sagaz999-com-br.workers.dev', convo=[], cont=false, ouv=false, fila=0, vez=0;
@@ -853,8 +887,7 @@ if(rec){
 }
 $('micbtn').onclick=function(){ cont=false; this.textContent='FALAR'; speechSynthesis.cancel(); speaking=false; ouvir(); };
 $('micbtn').ondblclick=function(){ cont=true; this.textContent='OUVINDO SEMPRE'; ouvir(); };
-</script>
-<script>
+
 /* mais apps, abrindo em nova aba */
 [['whatsapp','https://web.whatsapp.com'],['gmail','https://mail.google.com'],['maps','https://maps.google.com'],['instagram','https://www.instagram.com'],['tiktok','https://www.tiktok.com'],['twitch','https://www.twitch.tv'],['disney','https://www.disneyplus.com'],['prime','https://www.primevideo.com'],['drive','https://drive.google.com'],['tradutor','https://translate.google.com'],['github','https://github.com'],['steam','steam://open/main']].forEach(function(x){
   var i=APPS.length; APPS.push({k:x[0],n:x[0].toUpperCase(),u:x[1]});
@@ -866,8 +899,7 @@ function openApp(k){
   var w=window.open(a.u,'_blank'); if(!w) location.href=a.u;
   return true;
 }
-</script>
-<script>
+
 /* ===== voz Antonio (Azure) pelo Worker, com a voz do navegador de reserva ===== */
 var vozNavegador=speak, pedido=0, tocador=new Audio();
 speak=function(t,done){
@@ -885,8 +917,7 @@ speak=function(t,done){
     return tocador.play();
   }).catch(reserva);
 };
-</script>
-<script>
+
 $('vozbtn').onclick=function(){
   var v=speechSynthesis.getVoices().filter(function(x){return /^pt/i.test(x.lang)});
   if(!v.length) return typeAnswer('NENHUMA VOZ EM PORTUGUÊS ENCONTRADA.');
@@ -895,13 +926,7 @@ $('vozbtn').onclick=function(){
   $('cq').textContent='VOZ '+((i+1)%v.length+1)+' DE '+v.length;
   typeAnswer(n.name); speak('Às suas ordens, senhor.');
 };
-</script>
-<style>
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(60,130,240,.05) 3px 4px)}
-body::before{content:"";position:fixed;left:0;right:0;top:-20vh;height:20vh;pointer-events:none;z-index:81;background:linear-gradient(transparent,rgba(60,130,240,.09),transparent);animation:varre 7s linear infinite}
-@keyframes varre{to{transform:translateY(140vh)}}
-</style>
-<script>
+
 /* ===== memória, Wikipédia e contexto em tempo real ===== */
 try{ convo=JSON.parse(ler('conversa')||'[]'); }catch(e){}
 var rede=window.fetch.bind(window);
@@ -926,9 +951,7 @@ alfred=function(q){
   if(/(apague|limpe|esque[cç]a) (a )?(sua )?mem[oó]ria/i.test(t)){ gravar('fatos',''); gravar('conversa',''); convo=[]; return diz(q,'Memória apagada, senhor.'); }
   comandoBase(q);
 };
-</script>
-<style>body.caverna>*:not(script):not(style){filter:brightness(.55) saturate(1.3)}</style>
-<script>
+
 /* ===== palmas, modo caverna, tarefas e mar ===== */
 var audioCtx=null, ultimaPalma=0;
 function palmas(){
@@ -977,22 +1000,14 @@ alfred=function(q){
   if(/\b(ondas?|mar)\b/i.test(t)) return mar(q);
   comandoMemoria(q);
 };
-</script>
-<style>
-body{background-image:linear-gradient(rgba(60,130,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,240,.07) 1px,transparent 1px),radial-gradient(circle at 50% 45%,#0a1c42,#02040a 70%);background-size:44px 44px,44px 44px,100% 100%}
-.abtn{box-shadow:0 0 10px rgba(60,130,240,.45) inset;margin-left:.3rem}
-</style>
-<input type="file" id="faixa" accept="audio/*" hidden>
-<script>
+
 /* ===== música própria, guardada só neste navegador ===== */
 function banco(f){ var r=indexedDB.open('alfred',1); r.onupgradeneeded=function(){r.result.createObjectStore('m')}; r.onsuccess=function(){f(r.result.transaction('m','readwrite').objectStore('m'))}; }
 function usaFaixa(b){ audio.src=URL.createObjectURL(b); }
 $('faixabtn').onclick=function(){ $('faixa').click(); };
 $('faixa').onchange=function(){ var f=this.files[0]; if(!f) return; usaFaixa(f); audio.volume=1; audio.play().catch(function(e){ typeAnswer('NÃO CONSEGUI TOCAR: '+e.message); }); banco(function(s){s.put(f,'faixa')}); typeAnswer('FAIXA CARREGADA: '+f.name); };
 setTimeout(function(){ banco(function(s){ var g=s.get('faixa'); g.onsuccess=function(){ if(g.result) usaFaixa(g.result); }; }); },1500);
-</script>
-<div id="radar" style="display:none;position:fixed;inset:8% 8%;z-index:75;border:1px solid #3c82f0;background:#02040a"></div>
-<script>
+
 /* ===== bom dia, estudo, tradutor, radar e quiz ===== */
 function radar(){
   var r=$('radar'), abrir=r.style.display==='none';
@@ -1042,15 +1057,7 @@ alfred=function(q){
   if(/radar|mapa da chuva/.test(s)) return radar();
   comandoExtra(q);
 };
-</script>
-<style>
-#caixa{position:fixed;right:1rem;bottom:3.2rem;z-index:70;display:flex;gap:.4rem}
-#txt{width:18rem;background:#02040a;color:#d7e8ff;border:1px solid #3c82f0;padding:.5rem}
-#caixa button{background:#0a1c42;color:#d7e8ff;border:1px solid #3c82f0;cursor:pointer}
-body>div:not(#radar):not(#apps) *{text-shadow:0 0 6px rgba(60,130,240,.5)}
-</style>
-<form id="caixa"><input id="txt" placeholder="Digite um comando, senhor" autocomplete="off"><button>ENVIAR</button></form>
-<script>
+
 /* ===== texto, agenda, alerta de surf e contas ===== */
 $('caixa').onsubmit=function(e){ e.preventDefault(); var v=$('txt').value.trim(); $('txt').value=''; if(v) alfred(v); };
 $('txt').onkeydown=function(e){ e.stopPropagation(); };
@@ -1089,10 +1096,7 @@ alfred=function(q){
   }
   comandoAgenda(q);
 };
-</script>
-<style>#menu{display:none;position:fixed;top:4rem;right:1rem;z-index:85;flex-direction:column;gap:.4rem;padding:.8rem;background:#02040a;border:1px solid #3c82f0}#menu.aberto{display:flex}#menu .abtn{margin:0;text-align:center}</style>
-<div id="menu"></div>
-<script>
+
 (function(){
   var b=$('micbtn'), m=$('menu'), botao=document.createElement('span');
   botao.className='abtn'; botao.textContent='MENU'; b.parentNode.insertBefore(botao,b.nextSibling);
@@ -1100,15 +1104,7 @@ alfred=function(q){
   botao.onclick=function(){ m.classList.toggle('aberto'); };
   m.addEventListener('click',function(){ m.classList.remove('aberto'); });
 })();
-</script>
-<style>
-#boot2{position:fixed;inset:0;z-index:99;background:#010308;color:#8fbcff;font:1rem/1.9 monospace;padding:10vh 8vw;white-space:pre-wrap;cursor:pointer}
-#tele{position:fixed;left:1rem;bottom:3.2rem;z-index:60;color:#5f93e8;font:.75rem/1.5 monospace;white-space:pre;pointer-events:none;border-left:2px solid #3c82f0;padding-left:.6rem}
-.abtn{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.2s}
-.abtn:hover{background:#3c82f0;color:#010308}
-</style>
-<div id="boot2"></div><div id="tele"></div>
-<script>
+
 /* ===== inicialização, telemetria real e sons ===== */
 (function(){
   var linhas=['> COMPUTADOR DA CAVERNA // A.L.F.R.E.D','> verificando núcleo ........ OK','> sensores de clima ........ OK','> sensores do mar .......... OK','> canal de voz ............. OK','','> Toque para iniciar, senhor.'], i=0, b=$('boot2');
@@ -1126,16 +1122,7 @@ function bip(f){
   try{ sons=sons||new AudioContext(); var o=sons.createOscillator(), g=sons.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.05,sons.currentTime); g.gain.exponentialRampToValueAtTime(.001,sons.currentTime+.1); o.connect(g); g.connect(sons.destination); o.start(); o.stop(sons.currentTime+.1); }catch(e){}
 }
 document.addEventListener('click',function(e){ if(e.target.closest('.abtn,#caixa button')) bip(660); });
-</script>
-<style>
-html.alerta{filter:hue-rotate(140deg) saturate(1.6)}
-#ondas{position:fixed;left:50%;bottom:3.2rem;transform:translateX(-50%);z-index:65;display:none;gap:4px;align-items:flex-end;height:2.5rem;pointer-events:none}
-#ondas.on{display:flex}#ondas i{width:4px;height:100%;background:#3c82f0;transform-origin:bottom;animation:fala .5s ease-in-out infinite alternate}
-@keyframes fala{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
-#graf{display:none;position:fixed;inset:20% 12%;z-index:76;background:#02040a;border:1px solid #3c82f0;padding:1rem;color:#d7e8ff;font-family:monospace}
-</style>
-<div id="ondas"></div><div id="graf"></div>
-<script>
+
 /* ===== alerta, ondas sonoras, tela cheia, contagem, gráfico, placar e modo jogo ===== */
 for(var k=0;k<24;k++){ var bar=document.createElement('i'); bar.style.animationDelay=(k%7)*0.08+'s'; $('ondas').appendChild(bar); }
 setInterval(function(){ $('ondas').classList.toggle('on',speaking); },150);
@@ -1176,6 +1163,37 @@ alfred=function(q){
   if(/recorde/.test(s)) return diz(q,'Seu recorde no jogo é '+(+ler('recorde')||0)+' pontos.');
   comandoFinal(q);
 };
+
+/* ===== água, frase do dia, histórico, backup e partículas ===== */
+var agua=null, estudarComAgua=estudar;
+estudar=function(q,min){
+  clearInterval(agua); estudarComAgua(q,min); var fim=Date.now()+min*60000;
+  agua=setInterval(function(){ if(Date.now()>=fim-60000||!estudo) return clearInterval(agua); if(!speaking) speak('Senhor, hora de beber água.'); },20*60000);
+};
+var FRASES=['Disciplina hoje, liberdade amanhã.','Um passo pequeno ainda é um passo.','Quem treina no calmo aguenta a onda grande.','Comece antes de se sentir pronto.','Constância vence pressa.','Errar faz parte de aprender.','Descansar também é estratégia.'];
+var frase=FRASES[Math.floor(Date.now()/864e5)%FRASES.length];
+var dizHist=diz;
+diz=function(q,a){ var h=JSON.parse(ler('historico')||'[]'); h.push({q:q,a:a}); gravar('historico',JSON.stringify(h.slice(-40))); dizHist(q,a); };
+function historico(){ var e=$('hist'); if(e.style.display==='block'){ e.style.display='none'; return; } var h=JSON.parse(ler('historico')||'[]'); e.style.display='block'; e.textContent='HISTÓRICO (clique para fechar)\n\n'+(h.map(function(x){return 'VOCÊ > '+x.q+'\nALFRED > '+x.a}).join('\n\n')||'Vazio.'); e.scrollTop=e.scrollHeight; }
+$('hist').onclick=historico;
+function backup(){ var d={tarefas:JSON.parse(ler('tarefas')||'[]'),agenda:JSON.parse(ler('agenda')||'[]')}; var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})); a.download='alfred-backup.json'; a.click(); typeAnswer('BACKUP SALVO EM DOWNLOADS, SENHOR.'); }
+[['HISTÓRICO',historico],['BACKUP',backup]].forEach(function(x){ var s=document.createElement('span'); s.className='abtn'; s.textContent=x[0]; s.onclick=x[1]; $('menu').appendChild(s); });
+var comandoHist=alfred;
+alfred=function(q){ if(/hist[óo]rico/i.test(q)) return historico(); if(/backup/i.test(q)) return backup(); comandoHist(q); };
+setTimeout(function(){ var b=$('boot2'); if(b) b.textContent+='\n\n> FRASE DO DIA: '+frase; },2600);
+(function(){
+  var c=$('fx'), x=c.getContext('2d'), P=[];
+  function medir(){ c.width=innerWidth; c.height=innerHeight; } medir(); onresize=medir;
+  for(var i=0;i<60;i++) P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:Math.random()-.5,vy:Math.random()-.5});
+  (function anima(){
+    x.clearRect(0,0,c.width,c.height); x.fillStyle='#5f93e8';
+    P.forEach(function(a,i){
+      a.x=(a.x+a.vx*.4+c.width)%c.width; a.y=(a.y+a.vy*.4+c.height)%c.height; x.fillRect(a.x,a.y,2,2);
+      for(var j=i+1;j<P.length;j++){ var d=Math.hypot(a.x-P[j].x,a.y-P[j].y); if(d<130){ x.strokeStyle='rgba(60,130,240,'+(1-d/130)*.35+')'; x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(P[j].x,P[j].y); x.stroke(); } }
+    });
+    setTimeout(function(){ requestAnimationFrame(anima); },40);
+  })();
+})();
 </script>
 </body>
 </html>
