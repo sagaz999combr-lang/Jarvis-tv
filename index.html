@@ -988,7 +988,7 @@ body{background-image:linear-gradient(rgba(60,130,240,.07) 1px,transparent 1px),
 function banco(f){ var r=indexedDB.open('alfred',1); r.onupgradeneeded=function(){r.result.createObjectStore('m')}; r.onsuccess=function(){f(r.result.transaction('m','readwrite').objectStore('m'))}; }
 function usaFaixa(b){ audio.src=URL.createObjectURL(b); }
 $('faixabtn').onclick=function(){ $('faixa').click(); };
-$('faixa').onchange=function(){ var f=this.files[0]; if(!f) return; usaFaixa(f); banco(function(s){s.put(f,'faixa')}); typeAnswer('FAIXA CARREGADA: '+f.name); };
+$('faixa').onchange=function(){ var f=this.files[0]; if(!f) return; usaFaixa(f); audio.volume=1; audio.play().catch(function(e){ typeAnswer('NÃO CONSEGUI TOCAR: '+e.message); }); banco(function(s){s.put(f,'faixa')}); typeAnswer('FAIXA CARREGADA: '+f.name); };
 setTimeout(function(){ banco(function(s){ var g=s.get('faixa'); g.onsuccess=function(){ if(g.result) usaFaixa(g.result); }; }); },1500);
 </script>
 <div id="radar" style="display:none;position:fixed;inset:8% 8%;z-index:75;border:1px solid #3c82f0;background:#02040a"></div>
@@ -1041,6 +1041,53 @@ alfred=function(q){
   if(m=s.match(/^traduz\w* (?:para|pra|em) (?:o )?(ingles|espanhol|frances|italiano|alemao):? /)) return traduzir(q,t.slice(m[0].length),IDIOMAS[m[1]]);
   if(/radar|mapa da chuva/.test(s)) return radar();
   comandoExtra(q);
+};
+</script>
+<style>
+#caixa{position:fixed;right:1rem;bottom:3.2rem;z-index:70;display:flex;gap:.4rem}
+#txt{width:18rem;background:#02040a;color:#d7e8ff;border:1px solid #3c82f0;padding:.5rem}
+#caixa button{background:#0a1c42;color:#d7e8ff;border:1px solid #3c82f0;cursor:pointer}
+body>div:not(#radar):not(#apps) *{text-shadow:0 0 6px rgba(60,130,240,.5)}
+</style>
+<form id="caixa"><input id="txt" placeholder="Digite um comando, senhor" autocomplete="off"><button>ENVIAR</button></form>
+<script>
+/* ===== texto, agenda, alerta de surf e contas ===== */
+$('caixa').onsubmit=function(e){ e.preventDefault(); var v=$('txt').value.trim(); $('txt').value=''; if(v) alfred(v); };
+$('txt').onkeydown=function(e){ e.stopPropagation(); };
+function agenda(){ return JSON.parse(ler('agenda')||'[]'); }
+function quando(d){ return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+setInterval(function(){
+  var a=agenda(), agora=Date.now();
+  a.forEach(function(x){ if(!x.ok&&x.d<=agora){ x.ok=true; gravar('agenda',JSON.stringify(a)); diz('agenda','Senhor, compromisso agora: '+x.n); } });
+},20000);
+var ultimoSurf=0;
+function surf(){
+  rede('https://marine-api.open-meteo.com/v1/marine?latitude=-28.24&longitude=-48.63&current=wave_height,wave_period')
+  .then(function(r){return r.json()}).then(function(j){
+    var h=j.current.wave_height, t=j.current.wave_period;
+    if(h>=0.8&&h<=2&&t>=8&&!speaking&&Date.now()-ultimoSurf>108e5){ ultimoSurf=Date.now(); diz('alerta de surf','Senhor, a previsão indica boas ondas: '+String(h).replace('.',',')+' metro, período de '+Math.round(t)+' segundos. Confira o mar antes de entrar.'); }
+  }).catch(function(){});
+}
+setTimeout(surf,20000); setInterval(surf,18e5);
+var comandoAgenda=alfred;
+alfred=function(q){
+  var t=q.replace(/^(alfred|jarvis)[, ]*/i,'').trim(), m, a=agenda();
+  if(m=t.match(/^(?:agendar?|marcar?) (.+?) (hoje|amanh[ãa]|dia \d{1,2}) (?:[àa]s )?(\d{1,2})(?:[h:](\d\d)?)?(?: horas?)?\.?$/i)){
+    var d=new Date(), dia=m[2].toLowerCase();
+    if(/^amanh/.test(dia)) d.setDate(d.getDate()+1);
+    else if(/^dia/.test(dia)){ var n=+dia.slice(4); if(n<d.getDate()) d.setMonth(d.getMonth()+1,n); else d.setDate(n); }
+    d.setHours(+m[3],+m[4]||0,0,0);
+    a.push({n:m[1],d:+d}); a.sort(function(x,y){return x.d-y.d}); gravar('agenda',JSON.stringify(a));
+    return diz(q,'Agendado: '+m[1]+', '+quando(d)+'. Mantenha o painel aberto para o aviso.');
+  }
+  if(/(minha agenda|meus compromissos)/i.test(t)){ var f=a.filter(function(x){return !x.ok}); return diz(q,f.length?f.map(function(x){return quando(x.d)+', '+x.n}).join('. '):'Agenda livre, senhor.'); }
+  if(/(limpar|apagar) (a )?agenda/i.test(t)){ gravar('agenda','[]'); return diz(q,'Agenda limpa.'); }
+  if(m=t.match(/^(?:quanto [ée] )?(\d+(?:,\d+)?) ?(\+|mais|-|menos|x|\*|vezes|\/|dividido por) ?(\d+(?:,\d+)?)\??$/i)){
+    var x=+m[1].replace(',','.'), y=+m[3].replace(',','.'), o=m[2].toLowerCase();
+    var res=/\+|mais/.test(o)?x+y:/-|menos/.test(o)?x-y:/x|\*|vezes/.test(o)?x*y:x/y;
+    return diz(q,isFinite(res)?'O resultado é '+String(Math.round(res*1e6)/1e6).replace('.',',')+', senhor.':'Não é possível dividir por zero.');
+  }
+  comandoAgenda(q);
 };
 </script>
 </body>
