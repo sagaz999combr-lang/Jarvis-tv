@@ -812,7 +812,7 @@ function speak(t,done){
   function fim(){ if(minha!==vez||--fila>0) return; speaking=false; unduck(); setVoice('OK'); if(done) done(); if(cont) setTimeout(ouvir,400); }
   partes.forEach(function(s){
     var u=new SpeechSynthesisUtterance(s); u.lang='pt-BR'; if(voz) u.voice=voz;
-    var nat=voz&&/natural/i.test(voz.name); u.pitch=nat?0.85:0.65; u.rate=nat?0.95:0.92; u.onend=u.onerror=fim; speechSynthesis.speak(u);
+    var nat=voz&&/natural/i.test(voz.name); u.pitch=nat?0.7:0.45; u.rate=nat?0.95:0.92; u.onend=u.onerror=fim; speechSynthesis.speak(u);
   });
 }
 function diz(q,a){ $('cq').textContent='VOCÊ > '+q.substring(0,120); typeAnswer(a); speak(a); }
@@ -894,6 +894,37 @@ $('vozbtn').onclick=function(){
   var n=v[(i+1)%v.length]; gravar('voz',n.name);
   $('cq').textContent='VOZ '+((i+1)%v.length+1)+' DE '+v.length;
   typeAnswer(n.name); speak('Às suas ordens, senhor.');
+};
+</script>
+<style>
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(240,176,40,.05) 3px 4px)}
+body::before{content:"";position:fixed;left:0;right:0;top:-20vh;height:20vh;pointer-events:none;z-index:81;background:linear-gradient(transparent,rgba(240,176,40,.09),transparent);animation:varre 7s linear infinite}
+@keyframes varre{to{transform:translateY(140vh)}}
+</style>
+<script>
+/* ===== memória, Wikipédia e contexto em tempo real ===== */
+try{ convo=JSON.parse(ler('conversa')||'[]'); }catch(e){}
+var rede=window.fetch.bind(window);
+window.fetch=function(u,o){
+  if(u!==W) return rede(u,o);
+  var b=JSON.parse(o.body), ult=b.messages[b.messages.length-1], q=ult.content;
+  gravar('conversa',JSON.stringify(b.messages.slice(-8)));
+  var m=q.match(/(?:quem (?:é|foi|e)|o que (?:é|e|foi)|me fale sobre|pesquise sobre|explique) (.+)/i);
+  var wiki=m?rede('https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&gsrsearch='+encodeURIComponent(m[1]))
+    .then(function(r){return r.json()}).then(function(j){var k=Object.values(j.query.pages)[0];return k.title+': '+k.extract.slice(0,900)}).catch(function(){return ''}):Promise.resolve('');
+  return wiki.then(function(w){
+    var c='[Dados de apoio, use só se ajudarem. Fatos que o usuário pediu para lembrar: '+(ler('fatos').slice(-300)||'nenhum')+(w?'. Wikipédia: '+w:'')+']\nPergunta: '+q;
+    b.messages=b.messages.slice(0,-1).concat({role:'user',content:c.slice(0,1990)});
+    return rede(u,Object.assign({},o,{body:JSON.stringify(b)}));
+  });
+};
+var comandoBase=alfred;
+alfred=function(q){
+  var t=q.replace(/^(alfred|jarvis)[, ]*/i,''), m;
+  if(m=t.match(/^(?:lembre|lembra)(?:-se)? (?:que |de que )?(.+)/i)){ gravar('fatos',ler('fatos')+m[1]+'. '); return diz(q,'Registrado na memória, senhor.'); }
+  if(/o que (voc[eê] )?(sabe|lembra) (sobre|de) mim/i.test(t)) return diz(q,ler('fatos')||'Minha memória sobre o senhor está vazia.');
+  if(/(apague|limpe|esque[cç]a) (a )?(sua )?mem[oó]ria/i.test(t)){ gravar('fatos',''); gravar('conversa',''); convo=[]; return diz(q,'Memória apagada, senhor.'); }
+  comandoBase(q);
 };
 </script>
 </body>
