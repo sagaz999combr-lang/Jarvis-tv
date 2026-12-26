@@ -1090,5 +1090,16 @@ alfred=function(q){
   comandoAgenda(q);
 };
 </script>
+<style>#menu{display:none;position:fixed;top:4rem;right:1rem;z-index:85;flex-direction:column;gap:.4rem;padding:.8rem;background:#02040a;border:1px solid #3c82f0}#menu.aberto{display:flex}#menu .abtn{margin:0;text-align:center}</style>
+<div id="menu"></div>
+<script>
+(function(){
+  var b=$('micbtn'), m=$('menu'), botao=document.createElement('span');
+  botao.className='abtn'; botao.textContent='MENU'; b.parentNode.insertBefore(botao,b.nextSibling);
+  ['appsbtn','musbtn','vozbtn','faixabtn','radarbtn','palmabtn','cavebtn'].forEach(function(id){ if($(id)) m.appendChild($(id)); });
+  botao.onclick=function(){ m.classList.toggle('aberto'); };
+  m.addEventListener('click',function(){ m.classList.remove('aberto'); });
+})();
+</script>
 </body>
 </html>
