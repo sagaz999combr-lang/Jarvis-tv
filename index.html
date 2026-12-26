@@ -151,7 +151,7 @@ body{background:radial-gradient(ellipse at 50% 44%,#050506 0%,#020203 35%,#02071
 <div class="rl rl1"></div><div class="rl rl2"></div>
 <div class="cn c1"></div><div class="cn c2"></div><div class="cn c3"></div><div class="cn c4"></div>
 
-<div class="top"><div class="ttl">A.L.F.R.E.D <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
+<div class="top"><div class="ttl">A.L.F.R.E.D <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="vozbtn" class="abtn">VOZ</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
 
 <div class="col cl">
   <div class="panel">
@@ -805,7 +805,7 @@ function ler(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function gravar(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function speak(t,done){
   var v=speechSynthesis.getVoices().filter(function(v){return /^pt/i.test(v.lang)});
-  var voz=v.filter(function(x){return /daniel|antonio|male|masc/i.test(x.name)&&!/female/i.test(x.name)})[0]||v[0];
+  var voz=v.filter(function(x){return x.name===ler('voz')})[0]||v.filter(function(x){return /daniel|antonio|male|masc/i.test(x.name)&&!/female/i.test(x.name)})[0]||v[0];
   var partes=chunkText(t), minha=++vez;
   speechSynthesis.cancel(); speaking=true; duck(); setVoice('FALANDO'); fila=partes.length;
   if(ouv) rec.abort();
@@ -866,6 +866,35 @@ function openApp(k){
   var w=window.open(a.u,'_blank'); if(!w) location.href=a.u;
   return true;
 }
+</script>
+<script>
+/* ===== voz Antonio (Azure) pelo Worker, com a voz do navegador de reserva ===== */
+var vozNavegador=speak, pedido=0, tocador=new Audio();
+speak=function(t,done){
+  var eu=++pedido, tok=ler('jarvis_token');
+  tocador.pause(); speechSynthesis.cancel(); vez++;
+  if(!tok) return vozNavegador(t,done);
+  speaking=true; duck(); setVoice('FALANDO'); if(ouv) rec.abort();
+  function reserva(){ if(eu===pedido){ eu=0; vozNavegador(t,done); } }
+  fetch(W+'/tts',{method:'POST',headers:{'content-type':'application/json','x-token':tok},body:JSON.stringify({text:t})})
+  .then(function(r){ if(!r.ok) throw 0; return r.blob(); })
+  .then(function(b){
+    if(eu!==pedido) return;
+    tocador.src=URL.createObjectURL(b);
+    tocador.onended=function(){ URL.revokeObjectURL(tocador.src); speaking=false; unduck(); setVoice('OK'); if(done) done(); if(cont) setTimeout(ouvir,400); };
+    return tocador.play();
+  }).catch(reserva);
+};
+</script>
+<script>
+$('vozbtn').onclick=function(){
+  var v=speechSynthesis.getVoices().filter(function(x){return /^pt/i.test(x.lang)});
+  if(!v.length) return typeAnswer('NENHUMA VOZ EM PORTUGUÊS ENCONTRADA.');
+  var i=v.map(function(x){return x.name}).indexOf(ler('voz'));
+  var n=v[(i+1)%v.length]; gravar('voz',n.name);
+  $('cq').textContent='VOZ '+((i+1)%v.length+1)+' DE '+v.length;
+  typeAnswer(n.name); speak('Às suas ordens, senhor.');
+};
 </script>
 </body>
 </html>
