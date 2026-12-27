@@ -266,7 +266,7 @@ var CONFIG = {
   volume: 0.6,
   ttsUrl: 'https://jarvis.sagaz999-com-br.workers.dev/tts',                  // endereco da voz no Worker, ex: https://jarvis.seunome.workers.dev/tts
   voice: true,                 // JARVIS fala as respostas e a saudacao pela TV
-  topic: 'jarvis-bd3070517b59553a',                   // nome secreto do canal com o celular (vamos preencher no passo da IA)
+  topic: (function(){ try { return localStorage.getItem('alfred_canal') || ''; } catch(e){ return ''; } })(), // definido pelo comando: canal NOME
   feeds: [
     {name: 'G1 MUNDO', url: 'https://g1.globo.com/rss/g1/mundo/'},
     {name: 'BBC BRASIL', url: 'https://feeds.bbci.co.uk/portuguese/rss.xml'}
@@ -774,7 +774,7 @@ if (CONFIG.topic){
   connectRelay();
 } else {
   $('st-ai').textContent = 'NÃO CONFIGURADO'; $('st-ai').style.color = '#ffb84d';
-  $('ca').textContent = 'IA AINDA NÃO CONFIGURADA. QUANDO ESTIVER PRONTA, FALE PELO CELULAR E EU RESPONDO AQUI.';
+  $('ca').textContent = 'CONTROLE PELO CELULAR DESLIGADO. DIGITE: canal SEU-NOME-SECRETO';
 }
 
 /* ===== medidores e hex decorativos ===== */
@@ -851,10 +851,25 @@ function speak(t,done){
 }
 function diz(q,a){ $('cq').textContent='VOCÊ > '+q.substring(0,120); typeAnswer(a); speak(a); }
 function cmd(q,c,a,app){ handleRelay(JSON.stringify({t:'cmd',cmd:c,q:q,a:a,app:app})); }
+function lerTimers(){ try{return JSON.parse(ler('timers')||'[]')}catch(e){return []} }
+function armarTimer(fim){
+  setTimeout(function(){
+    var l=lerTimers(); if(l.indexOf(fim)<0) return;
+    gravar('timers',JSON.stringify(l.filter(function(x){return x!==fim})));
+    diz('timer','Senhor, o tempo acabou.');
+  },Math.max(0,fim-Date.now()));
+}
+function novoTimer(ms){ var fim=Date.now()+ms; gravar('timers',JSON.stringify(lerTimers().concat(fim))); armarTimer(fim); }
+setTimeout(function(){ lerTimers().forEach(armarTimer); },8000);
 function alfred(q){
+  var cn=q.match(/^\s*canal\s+(\S+)\s*$/i);
+  if(cn){
+    if(!/^[\w-]{16,64}$/.test(cn[1])) return typeAnswer('USE DE 16 A 64 LETRAS E NÚMEROS, SENHOR.');
+    gravar('alfred_canal',cn[1]); return location.reload();
+  }
   var t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(alfred|jarvis)[, ]*/,''), m;
   var notas=ler('notas');
-  if(m=t.match(/(?:timer|alarme).*?(\d+)\s*(seg|min|hora)/)){ setTimeout(function(){diz('timer','Senhor, o tempo acabou.')},m[1]*{seg:1,min:60,hora:3600}[m[2]]*1000); return diz(q,'Cronômetro iniciado, senhor.'); }
+  if(m=t.match(/(?:timer|alarme).*?(\d+)\s*(seg|min|hora)/)){ novoTimer(m[1]*{seg:1,min:60,hora:3600}[m[2]]*1000); return diz(q,'Cronômetro iniciado, senhor.'); }
   if(/^anot[ae]r? /.test(t)){ gravar('notas',notas+q.replace(/^.*?anot\S+ /i,'')+'. '); return diz(q,'Anotado, senhor.'); }
   if(/(ler|minhas) (as )?notas/.test(t)) return diz(q,notas||'Não há notas, senhor.');
   if(/apag\w+ (as )?notas/.test(t)){ gravar('notas',''); return diz(q,'Notas apagadas, senhor.'); }
@@ -938,8 +953,10 @@ window.fetch=function(u,o){
   var wiki=m?rede('https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&gsrsearch='+encodeURIComponent(m[1]))
     .then(function(r){return r.json()}).then(function(j){var k=Object.values(j.query.pages)[0];return k.title+': '+k.extract.slice(0,900)}).catch(function(){return ''}):Promise.resolve('');
   return wiki.then(function(w){
-    var c='[Responda como o computador da Batcaverna: preciso, técnico, frio e leal, chamando de senhor, em até 3 frases. Dados de apoio, use só se ajudarem. Fatos que o usuário pediu para lembrar: '+(ler('fatos').slice(-300)||'nenhum')+(w?'. Wikipédia: '+w:'')+(/clima|chuva|d[óo]lar|not[íi]cia|hoje|agora/i.test(q)?'. Dados ao vivo: '+[weatherSpeech(),financeSpeech(),newsSpeech()].join(' ').slice(0,500):'')+']\nPergunta: '+q;
-    b.messages=b.messages.slice(0,-1).concat({role:'user',content:c.slice(0,1990)});
+    var pergunta=q.slice(0,1500), fim=']\nPergunta: '+pergunta;
+    var ctx='[Responda como o computador da Batcaverna: preciso, técnico, frio e leal, chamando de senhor, em até 3 frases. Dados de apoio, use só se ajudarem. Fatos que o usuário pediu para lembrar: '+(ler('fatos').slice(-900)||'nenhum')+(/clima|chuva|d[óo]lar|not[íi]cia|hoje|agora/i.test(q)?'. Dados ao vivo: '+[weatherSpeech(),financeSpeech(),newsSpeech()].join(' ').slice(0,500):'')+(w?'. Wikipédia: '+w:'');
+    var c=ctx.slice(0,Math.max(0,1990-fim.length))+fim;
+    b.messages=b.messages.slice(0,-1).concat({role:'user',content:c});
     return rede(u,Object.assign({},o,{body:JSON.stringify(b)}));
   });
 };
