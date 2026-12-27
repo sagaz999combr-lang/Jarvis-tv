@@ -1,0 +1,15 @@
+{
+ "name": "ALFRED",
+ "short_name": "ALFRED",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#000208",
+ "theme_color": "#000208",
+ "icons": [
+  {
+   "src": "icone.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

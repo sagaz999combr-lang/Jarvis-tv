@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALFRED // Interface</title>
+<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.png">
+<meta name="theme-color" content="#000208">
+</head>
+<body>
+<div id="grid"></div>
+<div id="beam"></div>
+<div id="vig"></div>
+<div id="scan"></div>
+<div class="rl rl1"></div><div class="rl rl2"></div>
+<div class="cn c1"></div><div class="cn c2"></div><div class="cn c3"></div><div class="cn c4"></div>
+
+<div class="top"><div class="ttl">A.L.F.R.E.D <span class="small">// SISTEMA DE ASSISTÊNCIA</span></div><div class="status"><span class="hint">TECLA 1 = APPS  //  TECLA 2 = MÚSICA</span><span id="appsbtn" class="abtn">APPS</span><span id="vozbtn" class="abtn">VOZ</span><span id="palmabtn" class="abtn">PALMAS</span><span id="cavebtn" class="abtn">CAVERNA</span><span id="faixabtn" class="abtn">FAIXA</span><span id="radarbtn" class="abtn">RADAR</span><span id="micbtn" class="abtn">FALAR</span><span id="musbtn" class="abtn">MÚSICA</span><span class="dot"></span>ONLINE</div></div>
+
+<div class="col cl">
+  <div class="panel">
+    <div class="ph"><span>CLIMA // <span id="city">--</span></span><i></i></div>
+    <div class="bigtemp" id="temp">--&deg;C</div>
+    <div class="cond" id="cond">CARREGANDO...</div>
+    <div style="margin-top:.7rem">
+      <div class="kv"><span>SENSAÇÃO</span><b id="feel">--</b></div>
+      <div class="kv"><span>UMIDADE</span><b id="hum">--</b></div>
+      <div class="kv"><span>VENTO</span><b id="wind">--</b></div>
+      <div class="kv"><span>MAX / MIN</span><b id="mm">--</b></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><span>FINANÇAS // MERCADO</span><i></i></div>
+    <div class="row"><span class="nm">DÓLAR</span><span class="vl" id="v-USDBRL">--</span><span class="pc" id="p-USDBRL">--</span></div>
+    <div class="row"><span class="nm">EURO</span><span class="vl" id="v-EURBRL">--</span><span class="pc" id="p-EURBRL">--</span></div>
+    <div class="row"><span class="nm">BITCOIN</span><span class="vl" id="v-BTCBRL">--</span><span class="pc" id="p-BTCBRL">--</span></div>
+    <div class="row"><span class="nm">ETHEREUM</span><span class="vl" id="v-ETHBRL">--</span><span class="pc" id="p-ETHBRL">--</span></div>
+  </div>
+</div>
+
+<div class="gauges gl">
+  <div class="g"><span>ENERGIA</span><div class="gb"><i id="gf1"></i></div></div>
+  <div class="g"><span>NÚCLEO</span><div class="gb"><i id="gf2"></i></div></div>
+  <div class="g"><span>REDE</span><div class="gb"><i id="gf3"></i></div></div>
+</div>
+<div class="gauges gr">
+  <div class="g"><span>MEMÓRIA</span><div class="gb"><i id="gf4"></i></div></div>
+  <div class="g"><span>LINK IA</span><div class="gb"><i id="gf5"></i></div></div>
+  <div class="g"><span>SENSORES</span><div class="gb"><i id="gf6"></i></div></div>
+</div>
+
+<div class="core" id="core">
+  <div class="ticks" id="ticks"></div>
+  <div class="ring"></div>
+  <div class="rp"></div><div class="rp rp2"></div>
+  <div class="sq"></div><div class="sq sq2"></div>
+  <div class="r5"></div>
+  <div class="r2"></div>
+  <div class="a1"></div>
+  <div class="r3"></div>
+  <div class="a2"></div>
+  <div class="r4"></div>
+  <div class="glow"></div>
+  <div class="sweep"></div>
+  <div class="center"><div id="time">--:--</div><div id="sec">--</div><div id="date">INICIALIZANDO</div></div>
+</div>
+
+<div class="col cr">
+  <div class="panel">
+    <div class="ph"><span>NOTÍCIAS DO MUNDO</span><i></i></div>
+    <div id="newslist"><div class="ni"><div class="nt">AGUARDANDO DADOS...</div></div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><span>STATUS DO SISTEMA</span><i></i></div>
+    <div class="kv"><span>ÁUDIO</span><b id="st-audio">--</b></div>
+    <div class="kv"><span>VOZ</span><b id="st-voice">--</b></div>
+    <div class="kv"><span>ÚLTIMA TECLA</span><b id="st-key">--</b></div>
+    <div class="kv"><span>IA / CELULAR</span><b id="st-ai">--</b></div>
+    <div class="kv"><span>CLIMA</span><b id="st-wx">--</b></div>
+    <div class="kv"><span>FINANÇAS</span><b id="st-fx">--</b></div>
+    <div class="kv"><span>NOTÍCIAS</span><b id="st-nw">--</b></div>
+    <div class="kv"><span>ATUALIZADO</span><b id="st-upd">--:--</b></div>
+    <div class="hex" id="hex">&nbsp;</div>
+  </div>
+</div>
+
+<div class="panel" id="chat">
+  <div class="ph"><span>TRANSMISSÃO // A.L.F.R.E.D</span><span id="cst">AGUARDANDO</span></div>
+  <div class="cq" id="cq">&nbsp;</div>
+  <div class="ca" id="ca">AGUARDANDO COMANDO, SENHOR.</div>
+  <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="ticker"><div class="tk" id="tk">AGUARDANDO MANCHETES...</div></div>
+
+<div id="apps">
+  <div class="aph">APLICATIVOS</div>
+  <div id="atiles"></div>
+  <div class="ahint">SETAS + OK PARA ABRIR  //  VOLTAR PARA FECHAR</div>
+</div>
+
+<div id="boot">
+  <div class="bring">
+    <div style="top:0;left:0;right:0;bottom:0;border:1px solid rgba(32,200,255,.7)"></div>
+    <div style="top:8%;left:8%;right:8%;bottom:8%;border:.3rem solid transparent;border-top-color:#2fe3ff;border-bottom-color:#2fe3ff;-webkit-animation:spin 3s linear infinite;animation:spin 3s linear infinite"></div>
+    <div style="top:22%;left:22%;right:22%;bottom:22%;border:.2rem solid transparent;border-left-color:#19a9ff;border-right-color:#19a9ff;-webkit-animation:spin 2s linear infinite reverse;animation:spin 2s linear infinite reverse"></div>
+    <div style="top:38%;left:38%;right:38%;bottom:38%;background:#57eaff;box-shadow:0 0 40px #00aaff;-webkit-animation:pulse 1.5s infinite;animation:pulse 1.5s infinite"></div>
+  </div>
+  <div class="bl" id="b1">INICIALIZANDO NÚCLEO...</div>
+  <div class="bl" id="b2">CARREGANDO MÓDULOS...</div>
+  <div class="bl" id="b3">CONEXÃO ESTABELECIDA</div>
+  <div id="greet">BOM DIA, SENHOR</div>
+</div>
+
+<audio id="music" preload="auto"></audio>
+<audio id="voice" preload="none"></audio>
+
+<script src="alfred-1.js?v=3"></script>
+<input type="file" id="faixa" accept="audio/*" hidden>
+<div id="radar" style="display:none;position:fixed;inset:8% 8%;z-index:75;border:1px solid #3c82f0;background:#02040a"></div>
+<form id="caixa"><input id="txt" placeholder="Digite um comando, senhor" autocomplete="off"><button>ENVIAR</button></form>
+<div id="menu"></div>
+<div id="boot2"></div><div id="tele"></div>
+<div id="ondas"></div><div id="graf"></div>
+<canvas id="fx"></canvas><div id="hist"></div>
+<script src="alfred-2.js?v=3"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Orbitron:wght@500;700&display=swap">
+<script src="alfred-3.js?v=3"></script>
+<script src="alfred-4.js?v=3"></script>
+<script src="alfred-5.js?v=3"></script>
+<script src="alfred-6.js?v=3"></script>
+</body>
+</html>
