@@ -255,3 +255,14 @@ body{background-color:#000208;background-image:linear-gradient(rgba(53,214,255,.
 #maocursor{display:none;position:fixed;z-index:200;width:2.2rem;height:2.2rem;margin:-1.1rem 0 0 -1.1rem;border:3px solid #7ee8ff;border-radius:50%;box-shadow:0 0 20px #35d6ff;pointer-events:none}
 #maocursor.aperta{background:#3dffb0;transform:scale(.7)}
 #maovideo{display:none;position:fixed;left:1rem;bottom:1rem;width:11rem;transform:scaleX(-1);border:1px solid #35d6ff;z-index:98}
+
+#cosmos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body{text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+.core::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(53,214,255,.55),rgba(164,107,255,.5),transparent 55%,rgba(61,255,176,.4),transparent);-webkit-mask:radial-gradient(circle,transparent 62%,#000 66%,transparent 72%);mask:radial-gradient(circle,transparent 62%,#000 66%,transparent 72%);animation:halo 9s linear infinite;pointer-events:none}
+@keyframes halo{to{transform:rotate(360deg)}}
+#cerebro,#mapa{display:none;position:fixed;inset:0;z-index:97;background:radial-gradient(circle,rgba(10,16,50,.97),#000104 75%)}
+#cerebro.on,#mapa.on{display:block}#cerebro canvas{width:100%;height:100%;touch-action:none}
+#cinfo{position:absolute;left:0;right:0;bottom:1rem;text-align:center;color:#7ee8ff;font-size:.8rem}
+#cfechar,#mfechar{position:absolute;right:1.5rem;top:1.2rem;z-index:1000}
+#mtela{position:absolute;inset:8%;border:1px solid #35d6ff;box-shadow:0 0 40px rgba(53,214,255,.4)}
+.leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(1.4)}
