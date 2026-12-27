@@ -41,7 +41,8 @@ function alfred(q){
   if(/apag\w+ (as )?notas/.test(t)){ gravar('notas',''); return diz(q,'Notas apagadas, senhor.'); }
   if(/resumo do dia|relatorio/.test(t)) return diz(q,weatherSpeech()+' '+financeSpeech()+' '+newsSpeech());
   if(m=t.match(/^abr\w+.*(youtube|spotify|netflix|globoplay|google|g1|whatsapp|gmail|maps|instagram|tiktok|twitch|disney|prime|drive|tradutor|github|steam)/)) return cmd(q,'open','',m[1]);
-  if(t.split(' ').length<=8){
+  var busca=/pesquis|busqu|procur|(noticias?|manchetes?) (de|do|da|em|sobre|no|na) (?!mundo|dia|hoje)/.test(t);
+  if(!busca && t.split(' ').length<=8){
     if(/clima|vai chover|temperatura/.test(t)) return cmd(q,'weather');
     if(/noticia|manchete/.test(t)) return cmd(q,'news');
     if(/dolar|euro|bitcoin|cotacao/.test(t)) return cmd(q,'finance');
@@ -120,7 +121,7 @@ window.fetch=function(u,o){
     .then(function(r){return r.json()}).then(function(j){var k=Object.values(j.query.pages)[0];return k.title+': '+k.extract.slice(0,900)}).catch(function(){return ''}):Promise.resolve('');
   return wiki.then(function(w){
     var pergunta=q.slice(0,1500), fim=']\nPergunta: '+pergunta;
-    var ctx='[Responda como o computador da Batcaverna: preciso, técnico, frio e leal, chamando de senhor, em até 3 frases. Dados de apoio, use só se ajudarem. Fatos que o usuário pediu para lembrar: '+(ler('fatos').slice(-900)||'nenhum')+(/clima|chuva|d[óo]lar|not[íi]cia|hoje|agora/i.test(q)?'. Dados ao vivo: '+[weatherSpeech(),financeSpeech(),newsSpeech()].join(' ').slice(0,500):'')+(w?'. Wikipédia: '+w:'');
+    var ctx='[Responda como o computador da Batcaverna: preciso, técnico, frio e leal, chamando de senhor, curto para perguntas simples e mais detalhado quando pedirem explicação. Se não souber, diga que não sabe, sem inventar. Dados de apoio, use só se ajudarem. Fatos que o usuário pediu para lembrar: '+(ler('fatos').slice(-900)||'nenhum')+(/clima|chuva|d[óo]lar|not[íi]cia|hoje|agora/i.test(q)?'. Dados ao vivo: '+[weatherSpeech(),financeSpeech(),busca?'':newsSpeech()].join(' ').slice(0,500):'')+(/tarefa|agenda|compromisso|fazer|plano|organiz/i.test(q)?'. Tarefas: '+ler('tarefas').slice(0,250)+'. Agenda: '+(JSON.parse(ler('agenda')||'[]').filter(function(x){return !x.ok}).slice(0,4).map(function(x){return quando(x.d)+' '+x.n}).join('; ')||'livre'):'')+(/surf|onda|mar\b/i.test(q)&&window.NOTA?'. Nota do surf agora: '+window.NOTA:'')+(w?'. Wikipédia: '+w:'');
     var c=ctx.slice(0,Math.max(0,1990-fim.length))+fim;
     b.messages=b.messages.slice(0,-1).concat({role:'user',content:c});
     return rede(u,Object.assign({},o,{body:JSON.stringify(b)}));
