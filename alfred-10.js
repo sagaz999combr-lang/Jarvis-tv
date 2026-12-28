@@ -1,6 +1,30 @@
 (function(){
   /* voz do Pocket TTS no notebook: comandos "voz local" e "voz normal" */
   var anterior=speak, som=new Audio(), pedido=0;
+  /* escreve números e siglas por extenso para a voz ler certo */
+  var U='zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove'.split(' '),
+      D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],
+      C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  function ext(n){
+    if(n<20) return U[n];
+    if(n<100) return D[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');
+    if(n===100) return 'cem';
+    if(n<1000) return C[Math.floor(n/100)]+(n%100?' e '+ext(n%100):'');
+    if(n<1000000){ var m=Math.floor(n/1000), r=n%1000; return (m>1?ext(m)+' ':'')+'mil'+(r?((r<100||r%100===0)?' e ':' ')+ext(r):''); }
+    return String(n);
+  }
+  function num(s){ var p=s.replace(/\./g,'').split(','); return ext(+p[0])+(p[1]?' vírgula '+(p[1][0]==='0'?'zero ':'')+ext(+p[1]):''); }
+  var N='\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?';
+  function preparar(t){
+    return String(t)
+      .replace(/A\.L\.F\.R\.E\.D\.?/gi,'Alfred')
+      .replace(new RegExp('R\\$ ?('+N+')','g'),function(_,v){ var p=v.split(','); return num(p[0])+' reais'+(+p[1]?' e '+ext(+p[1])+' centavos':''); })
+      .replace(/(\d{1,2}):(\d{2})/g,function(_,h,m){ return ext(+h)+' e '+ext(+m); })
+      .replace(/°C|°/g,' graus').replace(/%/g,' por cento').replace(/km\/h/gi,'quilômetros por hora')
+      .replace(/(\d) ?m\b/g,'$1 metros')
+      .replace(new RegExp(N,'g'),num)
+      .replace(/[*#_()\[\]"]/g,' ').replace(/\s*\/+\s*/g,', ').replace(/\s+/g,' ').trim();
+  }
   function parar(){ pedido++; som.pause(); }
   speak=function(t,done){
     parar();
@@ -9,7 +33,7 @@
     speechSynthesis.cancel(); speaking=true; duck(); setVoice('FALANDO'); if(ouv) rec.abort();
     function fim(){ if(eu!==pedido) return; speaking=false; unduck(); setVoice('OK'); if(done) done(); if(cont) setTimeout(ouvir,400); }
     function reserva(){ if(eu!==pedido) return; speaking=false; unduck(); anterior(t,done); }
-    fetch('http://localhost:8001/?t='+encodeURIComponent(String(t).slice(0,1000)))
+    fetch('http://localhost:8001/?t='+encodeURIComponent(preparar(t).slice(0,1000)))
       .then(function(r){ if(!r.ok) throw 0; return r.blob(); })
       .then(function(b){ if(eu!==pedido) return; if(som.src) URL.revokeObjectURL(som.src); som.src=URL.createObjectURL(b); som.onended=fim; return som.play(); })
       .catch(reserva);
