@@ -4,6 +4,7 @@
   function medir(){ c.width=innerWidth; c.height=innerHeight; } medir(); addEventListener('resize',medir);
   for(i=0;i<130;i++) p.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0004,vy:(Math.random()-.5)*.0004,r:Math.random()*2+.6,c:cores[i%6]});
   function desenhar(){
+    if(document.body.classList.contains('telacheia')) return setTimeout(desenhar,300);
     var W=c.width,H=c.height; x.clearRect(0,0,W,H);
     p.forEach(function(a,i){
       a.x=(a.x+a.vx+1)%1; a.y=(a.y+a.vy+1)%1;

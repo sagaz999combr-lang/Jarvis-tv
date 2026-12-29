@@ -266,3 +266,9 @@ body{text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
 #cfechar,#mfechar{position:absolute;right:1.5rem;top:1.2rem;z-index:1000}
 #mtela{position:absolute;inset:8%;border:1px solid #35d6ff;box-shadow:0 0 40px rgba(53,214,255,.4)}
 .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(1.4)}
+
+.tm{display:none}
+button.abtn{white-space:nowrap}
+#micbtn{margin-left:0}
+body .abtn{font-size:.68rem;padding-left:.7rem;padding-right:.7rem;letter-spacing:.08em;margin-left:.3rem;position:relative;z-index:30}
+body.telacheia .col,body.telacheia .core,body.telacheia #ceu,body.telacheia #varre,body.telacheia .ticker{visibility:hidden}

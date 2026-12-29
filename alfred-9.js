@@ -28,9 +28,19 @@
       for(var j=0;j<28;j++){ var item=gp[2][j]; nos.push({x:c.x+(Math.random()-.5)*.8,y:c.y+(Math.random()-.5)*.8,z:c.z+(Math.random()-.5)*.8,c:gp[1],t:item?String(item).slice(0,28):'',r:item?4:1.6,pai:c}); }
     });
   }
+  var brilhos={}, rodando=false;
+  function brilho(c){
+    if(brilhos[c]) return brilhos[c];
+    var s=document.createElement('canvas'); s.width=s.height=64; var g=s.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,'#fff'); r.addColorStop(.25,c); r.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=r; g.fillRect(0,0,64,64);
+    return brilhos[c]=s;
+  }
   function desenhar(){
-    if(cb.className!=='on') return;
-    var d=Math.min(devicePixelRatio||1,2), W=cv.width=innerWidth*d, H=cv.height=innerHeight*d, E=Math.min(W,H)*.3*window.zoomCerebro;
+    if(cb.className!=='on'){ rodando=false; return; }
+    var d=1, W=innerWidth, H=innerHeight;
+    if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+    cx.globalCompositeOperation='source-over'; cx.clearRect(0,0,W,H);
+    var E=Math.min(W,H)*.3*window.zoomCerebro;
     if(!arr) ry+=.003;
     nos.forEach(function(n){
       var x=n.x*Math.cos(ry)+n.z*Math.sin(ry), z=n.z*Math.cos(ry)-n.x*Math.sin(ry), y=n.y*Math.cos(rx)-z*Math.sin(rx); z=n.y*Math.sin(rx)+z*Math.cos(rx);
@@ -39,12 +49,13 @@
     cx.globalCompositeOperation='lighter';
     nos.forEach(function(n){
       var o=n.pai||nos[0]; cx.strokeStyle=n.c; cx.globalAlpha=.22; cx.beginPath(); cx.moveTo(n.px,n.py); cx.lineTo(o.px,o.py); cx.stroke();
-      cx.globalAlpha=.95; cx.fillStyle=n.c; cx.shadowColor=n.c; cx.shadowBlur=18*d; cx.beginPath(); cx.arc(n.px,n.py,Math.max(.5,n.r*n.p*d),0,7); cx.fill(); cx.shadowBlur=0;
+      cx.globalAlpha=1; var t=Math.max(3,n.r*n.p*4); cx.drawImage(brilho(n.c),n.px-t/2,n.py-t/2,t,t);
       if(n.t){ cx.fillStyle='#e8f6ff'; cx.font=(n.pai?11:15)*d+'px sans-serif'; cx.fillText(n.t,n.px+10*d,n.py); }
     });
     requestAnimationFrame(desenhar);
   }
-  function cerebro(){ montar(); cb.className='on'; desenhar(); }
+  function cerebro(){ montar(); cb.className='on'; if(!rodando){ rodando=true; desenhar(); } }
+  setInterval(function(){ document.body.classList.toggle('telacheia',['cerebro','globo','mapa'].some(function(i){return $(i)&&$(i).className==='on'})); },300);
   cv.onpointerdown=function(e){ arr=[e.clientX,e.clientY]; };
   cv.onpointermove=function(e){ if(!arr) return; ry+=(e.clientX-arr[0])*.006; rx+=(e.clientY-arr[1])*.006; arr=[e.clientX,e.clientY]; };
   addEventListener('pointerup',function(){ arr=null; });
