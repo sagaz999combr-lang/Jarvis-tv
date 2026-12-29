@@ -4,7 +4,7 @@
   var rel=document.createElement('div'); rel.id='foco';
   document.body.appendChild(veu); document.body.appendChild(rel);
 
-  function noite(){ var h=new Date().getHours(); document.body.classList.toggle('noite',h>=23||h<6); }
+  function noite(){ var h=new Date().getHours(); document.body.classList.toggle('noite',ler('semnoite')!=='1'&&(h>=23||h<6)); }
   noite(); setInterval(noite,60000);
 
   var timer=null;
@@ -23,6 +23,8 @@
     var t=q.replace(/^(alfred|jarvis)[, ]*/i,'').trim();
     if(/(sair|desativar|parar|encerrar).*foco/i.test(t)){ sairFoco(); return diz(q,'Modo foco encerrado, senhor.'); }
     if(/^(ativar |iniciar )?(o )?modo foco$/i.test(t)) return entrarFoco(q);
+    var mn=t.match(/^(desligar|desativar|tirar|ligar|ativar) (o )?modo (noite|noturno)$/i);
+    if(mn){ var off=/^(des|tirar)/i.test(mn[1]); gravar('semnoite',off?'1':'0'); noite(); return diz(q,off?'Modo noite desligado, senhor.':'Modo noite ligado, senhor. Ele atua das 23 às 6 horas.'); }
     base(q);
   };
 
