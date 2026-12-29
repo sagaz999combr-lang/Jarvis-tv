@@ -15,7 +15,7 @@
   }
   function num(s){ var p=s.replace(/\./g,'').split(','); return ext(+p[0])+(p[1]?' vírgula '+(p[1][0]==='0'?'zero ':'')+ext(+p[1]):''); }
   var N='\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?';
-  var PADRAO={'IA':'i á','BR':'bê érre','SC':'Santa Catarina','EUA':'Estados Unidos','G1':'gê um','BBC':'bê bê cê','km':'quilômetros','WhatsApp':'uatisápi','Instagram':'instagrã','online':'onlaine','surf':'sârf','Spotify':'espotifai','Wi-Fi':'uai fai'};
+  var PADRAO={'boa noite':'bôa nôite','IA':'i á','BR':'bê érre','SC':'Santa Catarina','EUA':'Estados Unidos','G1':'gê um','BBC':'bê bê cê','km':'quilômetros','WhatsApp':'uatisápi','Instagram':'instagrã','online':'onlaine','surf':'sârf','Spotify':'espotifai','Wi-Fi':'uai fai'};
   function dicionario(){ var d={}; try{ d=JSON.parse(ler('pronuncias')||'{}'); }catch(e){} return Object.assign({},PADRAO,d); }
   function preparar(t){
     var dic=dicionario();
@@ -38,7 +38,8 @@
     function fim(){ if(eu!==pedido) return; speaking=false; unduck(); setVoice('OK'); if(done) done(); if(cont) setTimeout(ouvir,400); }
     function reserva(){ if(eu!==pedido) return; speaking=false; unduck(); anterior(t,done); }
     /* uma frase por vez erra menos; a próxima já é gerada enquanto a atual toca */
-    var partes=(preparar(t).slice(0,1500).match(/[^.!?;]+[.!?;]*/g)||[]).filter(function(p){return /[A-Za-zÀ-ÿ]/.test(p)});
+    var partes=(preparar(t).slice(0,1500).match(/[^.!?;]+[.!?;]*/g)||[]).filter(function(p){return /[A-Za-zÀ-ÿ]/.test(p)})
+      .reduce(function(l,p){ p=p.trim(); var u=l.length-1; if(u>=0 && (l[u].length<60||p.length<20) && l[u].length+p.length<220) l[u]+=' '+p; else l.push(p); return l; },[]); /* frases muito curtas saem erradas */
     function gerar(i){ var p=partes[i]; if(!p) return null; var r=fetch('http://localhost:8001/?t='+encodeURIComponent(p.trim().slice(0,400))).then(function(r){ if(!r.ok) throw 0; return r.blob(); }); r.catch(function(){}); return r; }
     function tocar(i,audio){
       if(!audio) return fim();

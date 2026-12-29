@@ -2,6 +2,14 @@
   /* passos, calorias e atalhos para os aplicativos */
   function dia(){ var h=new Date().toDateString(), d; try{ d=JSON.parse(ler('saude')||'{}'); }catch(e){ d={}; } return d.dia===h?d:{dia:h,passos:0,kcal:0}; }
   function resumo(q){ var d=dia(), mp=ler('metapassos'), mk=ler('metakcal'); diz(q,'Hoje, senhor: '+d.passos+' passos'+(mp?' de '+mp:'')+' e '+d.kcal+' calorias'+(mk?' de '+mk:'')+' registradas.'); }
+  /* dados do iPhone enviados por um Atalho, pelo mesmo canal do celular */
+  var relay=handleRelay;
+  handleRelay=function(raw){
+    var o; try{ o=JSON.parse(raw); }catch(e){ return; }
+    if(o.t!=='saude') return relay(raw);
+    var d=dia(); if(+o.passos>=0) d.passos=Math.round(+o.passos); if(+o.kcal>=0) d.kcal=Math.round(+o.kcal);
+    gravar('saude',JSON.stringify(d)); resumo('saúde do celular');
+  };
   var base=alfred;
   alfred=function(q){
     var t=q.replace(/^(alfred|jarvis)[, ]*/i,'').trim(), m;

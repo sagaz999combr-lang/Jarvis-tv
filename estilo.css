@@ -272,3 +272,7 @@ button.abtn{white-space:nowrap}
 #micbtn{margin-left:0}
 body .abtn{font-size:.68rem;padding-left:.7rem;padding-right:.7rem;letter-spacing:.08em;margin-left:.3rem;position:relative;z-index:30}
 body.telacheia .col,body.telacheia .core,body.telacheia #ceu,body.telacheia #varre,body.telacheia .ticker{visibility:hidden}
+
+.core::after{content:"";position:absolute;inset:-11%;border-radius:50%;border:1px dashed rgba(126,232,255,.35);border-top:3px solid #35d6ff;animation:halo 24s linear infinite reverse;pointer-events:none}
+.ph{background:linear-gradient(90deg,rgba(53,214,255,.16),transparent 70%)}
+.kv{border-bottom-color:rgba(53,214,255,.18)}
