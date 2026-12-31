@@ -26,9 +26,21 @@
     cena=new THREE.Scene(); cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100); cam.position.z=3.2;
     render=new THREE.WebGLRenderer({antialias:true,alpha:true}); render.setSize(innerWidth,innerHeight); cx.appendChild(render.domElement);
     mundo=new THREE.Group(); cena.add(mundo);
-    var mat=new THREE.MeshBasicMaterial({color:0x123a78,wireframe:true});
-    mundo.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,64),mat));
-    new THREE.TextureLoader().load('https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg',function(t){ mat.map=t; mat.color.set(0xffffff); mat.wireframe=false; mat.needsUpdate=true; });
+    /* dia e noite pela posição real do sol */
+    var img='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/', tl=new THREE.TextureLoader();
+    var mat=new THREE.MeshBasicMaterial({color:0x123a78,wireframe:true}), bola=new THREE.Mesh(new THREE.SphereGeometry(1,96,96),mat); mundo.add(bola);
+    function tex(n){ return new Promise(function(ok,no){ tl.load(img+n,ok,undefined,no); }); }
+    Promise.all([tex('earth-blue-marble.jpg'),tex('earth-night.jpg')]).then(function(t){
+      var ag=new Date(), dec=-23.44*Math.cos(6.283*((ag-new Date(ag.getFullYear(),0,1))/864e5+10)/365.25), lon=180-(ag.getUTCHours()+ag.getUTCMinutes()/60)*15;
+      bola.material=new THREE.ShaderMaterial({uniforms:{dia:{value:t[0]},noite:{value:t[1]},sol:{value:pos(dec,lon,1)}},
+        vertexShader:'varying vec2 v; varying vec3 n; void main(){ v=uv; n=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+        fragmentShader:'uniform sampler2D dia; uniform sampler2D noite; uniform vec3 sol; varying vec2 v; varying vec3 n; void main(){ float l=smoothstep(-0.15,0.25,dot(normalize(n),sol)); gl_FragColor=mix(texture2D(noite,v)*1.3,texture2D(dia,v),l); }'});
+    }).catch(function(){});
+    tl.load(img+'night-sky.png',function(t){ cena.add(new THREE.Mesh(new THREE.SphereGeometry(30,32,32),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide}))); });
+    [[-23.5,-46.6],[-15.8,-47.9],[-22.9,-43.2],[40.7,-74],[51.5,-0.1],[35.7,139.7],[-34.6,-58.4]].forEach(function(c){ var p=ponto(0x7ee8ff,.009); p.position.copy(pos(c[0],c[1],1.005)); mundo.add(p); });
+    fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson').then(function(r){return r.json()}).then(function(j){
+      j.features.forEach(function(f){ var c=f.geometry.coordinates, p=ponto(0xff4d5e,.006+f.properties.mag*.0025); p.position.copy(pos(c[1],c[0],1.008)); mundo.add(p); });
+    }).catch(function(){});
     mundo.add(new THREE.Mesh(new THREE.SphereGeometry(1.04,48,48),new THREE.MeshBasicMaterial({color:0x35d6ff,transparent:true,opacity:.1,side:THREE.BackSide})));
     var casa=ponto(0x3dffb0,.018); casa.position.copy(pos(-28.24,-48.67,1.01)); mundo.add(casa);
     iss=ponto(0xffb547,.028); iss.visible=false; mundo.add(iss);
@@ -41,7 +53,7 @@
   function rastrear(){
     fetch('https://api.wheretheiss.at/v1/satellites/25544').then(function(r){return r.json()}).then(function(j){
       iss.position.copy(pos(j.latitude,j.longitude,1.12)); iss.visible=true;
-      $('ginfo').textContent='VERDE: IMBITUBA // LARANJA: ESTAÇÃO ESPACIAL, '+Math.round(j.altitude)+' km de altura, '+Math.round(j.velocity)+' km/h';
+      $('ginfo').textContent='VERDE: IMBITUBA // AZUL: CIDADES // VERMELHO: TERREMOTOS 24h // LARANJA: ESTAÇÃO ESPACIAL, '+Math.round(j.altitude)+' km de altura, '+Math.round(j.velocity)+' km/h';
     }).catch(function(){ $('ginfo').textContent='VERDE: IMBITUBA // SEM SINAL DO SATÉLITE'; });
   }
   function girar(){ if(!aberto) return; mundo.rotation.y+=.0012; render.render(cena,cam); requestAnimationFrame(girar); }
