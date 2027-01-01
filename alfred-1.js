@@ -218,7 +218,7 @@ function fetchFeed(fd, cb){
   getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(fd.url), function(j){
     var arr = [];
     if (j && j.items){
-      for (var i = 0; i < j.items.length && i < 10; i++){ arr.push({src: fd.name, title: clean(j.items[i].title)}); }
+      for (var i = 0; i < j.items.length && i < 10; i++){ arr.push({src: fd.name, title: clean(j.items[i].title), img: j.items[i].thumbnail || (j.items[i].enclosure && j.items[i].enclosure.link) || ''}); }
     }
     got(arr);
   }, function(){ got([]); });

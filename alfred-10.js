@@ -15,7 +15,7 @@
   }
   function num(s){ var p=s.replace(/\./g,'').split(','); return ext(+p[0])+(p[1]?' vírgula '+(p[1][0]==='0'?'zero ':'')+ext(+p[1]):''); }
   var N='\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?';
-  var PADRAO={'boa noite':'bôa nôite','IA':'i á','BR':'bê érre','SC':'Santa Catarina','EUA':'Estados Unidos','G1':'gê um','BBC':'bê bê cê','km':'quilômetros','WhatsApp':'uatisápi','Instagram':'instagrã','online':'onlaine','surf':'sârf','Spotify':'espotifai','Wi-Fi':'uai fai'};
+  var PADRAO={'Davi':'Daví','Alfred':'Álfred','boa noite':'bôa nôite','IA':'i á','BR':'bê érre','SC':'Santa Catarina','EUA':'Estados Unidos','G1':'gê um','BBC':'bê bê cê','km':'quilômetros','WhatsApp':'uatisápi','Instagram':'instagrã','online':'onlaine','surf':'sârf','Spotify':'espotifai','Wi-Fi':'uai fai'};
   function dicionario(){ var d={}; try{ d=JSON.parse(ler('pronuncias')||'{}'); }catch(e){} return Object.assign({},PADRAO,d); }
   function preparar(t){
     var dic=dicionario();

@@ -50,9 +50,11 @@
     addEventListener('pointerup',function(){ arr=null; });
     el.onpointermove=function(e){ if(!arr) return; mundo.rotation.y+=(e.clientX-arr[0])*.005; mundo.rotation.x+=(e.clientY-arr[1])*.005; arr=[e.clientX,e.clientY]; };
   }
+  var rastro=[];
   function rastrear(){
     fetch('https://api.wheretheiss.at/v1/satellites/25544').then(function(r){return r.json()}).then(function(j){
       iss.position.copy(pos(j.latitude,j.longitude,1.12)); iss.visible=true;
+      var r=ponto(0xffb547,.007); r.position.copy(iss.position); mundo.add(r); rastro.push(r); if(rastro.length>120) mundo.remove(rastro.shift());
       $('ginfo').textContent='VERDE: IMBITUBA // AZUL: CIDADES // VERMELHO: TERREMOTOS 24h // LARANJA: ESTAÇÃO ESPACIAL, '+Math.round(j.altitude)+' km de altura, '+Math.round(j.velocity)+' km/h';
     }).catch(function(){ $('ginfo').textContent='VERDE: IMBITUBA // SEM SINAL DO SATÉLITE'; });
   }
